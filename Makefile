@@ -11,4 +11,4 @@ $(PAGES):
 		--template=pandoc/template.html4 --css=/style.css \
 		--metadata-file=src/profile.yaml --metadata=page:$@ \
 		--lua-filter=pandoc/paper.lua --lua-filter=pandoc/site.lua \
-		--lua-filter=pandoc/date.lua $(if $(filter editing,$@),README.md,src/$@.md)
+		--lua-filter=pandoc/date.lua src/$@.md
