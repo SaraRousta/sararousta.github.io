@@ -93,6 +93,13 @@ Delete the slides line if there is no file to share. For a linked title, use `##
 - To add a photo or other image, upload it to **website → img** and add `![Description of the image](/img/example.jpg)` where you want it to appear. For the sidebar portrait, update `picture` and `picture-alt` in `src/profile.yaml`.
 - The current theme uses `dark-by-default: true`. Remove that line to follow visitors’ colour preferences, or set `disable-dark-mode: true` for a light-only site.
 
+## How the site works
+
+- **Content** lives in `src/`. The Markdown files hold each page’s text, and `src/profile.yaml` controls the shared sidebar.
+- **Page layout** comes from `pandoc/template.html4`. Pandoc combines it with each page’s content. The Lua files in `pandoc/` sort dated entries and format publications.
+- **Appearance** comes from `website/style.css` and `website/dark.css`. The **Show more** and **Show less** buttons on News use `website/news.js`.
+- **Publishing** uses `Makefile` to build the HTML. The workflow in `.github/workflows/webpage.yaml` runs that build and publishes the result when changes reach `main`.
+
 ## Local preview
 
 With Pandoc 3.2 and Make installed, run the following from the repository folder:
