@@ -2,3 +2,5 @@
 .DS_Store
 
 website/index.html
+
+website/*/index.html

@@ -26,21 +26,10 @@ jobs:
         with:
           fetch-depth: 1
 
-      - name: Build main homepage
-        uses: docker://pandoc/core:3.2
-        with:
-          args: >-
-            --standalone
-            --from commonmark_x+alerts
-            --output=website/index.html
-            --template=pandoc/template.html4
-            --css=style.css
-            --toc
-            --toc-depth=1
-            --resource-path=.
-            --lua-filter=pandoc/paper.lua
-            --lua-filter=pandoc/date.lua
-            src/index.md
+      - name: Build website with Pandoc 3.2
+        run: |
+          docker pull pandoc/core:3.2
+          make PANDOC="docker run --rm --user $(id -u):$(id -g) -v $PWD:/data pandoc/core:3.2"
 
       - name: Setup Pages
         if: github.ref_name == github.event.repository.default_branch
