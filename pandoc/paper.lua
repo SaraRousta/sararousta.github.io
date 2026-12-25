@@ -1,210 +1,70 @@
-function jsondata(data)
-
-  local newdata = {}
-
-  newdata.title = data.title or {}
-  newdata.url = data.url or ""
-  newdata.authors = data.authors or {}
-  newdata.venue = data.venue
-  newdata.year = data.year
-  newdata.files = data.files or pandoc.List()
-  newdata.awards = data.awards or pandoc.List()
-
-  return newdata
-
+local function plain(value)
+  if value == nil then return "" end
+  if type(value) == "number" or type(value) == "string" then return tostring(value) end
+  local target
+  if pandoc.utils.type(value) == "Inlines" and #value == 1 and value[1].t == "Link" then
+    target = value[1].target
+  end
+  return target or pandoc.utils.stringify(value)
 end
 
-function yamldata(data)
+local function inlines(value)
+  if type(value) == "table" and pandoc.utils.type(value) == "Inlines" then return value end
+  return pandoc.Inlines(plain(value))
+end
 
-  local newdata = {}
+local function paragraph(blocks, value)
+  if plain(value) ~= "" then blocks:insert(pandoc.Para(inlines(value))) end
+end
 
-  newdata.title = pandoc.utils.stringify(data["title"])
-  newdata.url = pandoc.write(pandoc.Pandoc{data["url"]}, 'html')
-  newdata.authors = data["authors"] or {}
-  if data.venue then
-    newdata.venue = pandoc.utils.stringify(data["venue"])
+local function paper(data)
+  local title, url = inlines(data.title), plain(data.url)
+  if #title == 0 then error("Publication entries require a title") end
+  local blocks = pandoc.Blocks({pandoc.Header(3, url ~= "" and {pandoc.Link(title, url)} or title)})
+
+  local awards = data.awards or {}
+  if type(awards) ~= "table" or pandoc.utils.type(awards) == "Inlines" then awards = {awards} end
+  for _, award in ipairs(awards) do paragraph(blocks, award) end
+
+  paragraph(blocks, data.authors)
+
+  local venue, year, status = plain(data.venue or data.institution), plain(data.year), plain(data.status)
+  local details = venue
+  if year ~= "" then details = venue == "" and year or (venue .. " (" .. year .. ")") end
+  if status ~= "" then details = details == "" and status or (details .. " · " .. status) end
+  if details ~= "" then
+    blocks:insert(pandoc.Div({pandoc.Para(inlines(details))}, {class = "publication-venue"}))
   end
-  if data.year then
-    newdata.year = pandoc.utils.stringify(data["year"])
+
+  local links = pandoc.Inlines({})
+  for _, file in ipairs(data.files or {}) do
+    local label, src = plain(file.text), plain(file.src)
+    if label ~= "" and src ~= "" then
+      if #links > 0 then links:extend(pandoc.Inlines(" · ")) end
+      links:insert(pandoc.Link(label, src))
+    end
   end
-  local files = data["files"] or pandoc.List()
+  if #links > 0 then blocks:insert(pandoc.Div({pandoc.Para(links)}, {class = "publication-links"})) end
+  return pandoc.Div(blocks, {class = "paper"})
+end
 
-  newdata.files = files:map(function(data)
-    local newfile = {}
-
-    newfile.text = pandoc.utils.stringify(data.text)
-    newfile.type = pandoc.utils.stringify(data.type)
-    newfile.src = pandoc.write(pandoc.Pandoc{data.src}, 'html')
-
-    return newfile
-  end)
-
-  local awards = data["awards"] or pandoc.List()
-  if pandoc.utils.type(awards) == 'List' then
-    newdata.awards = awards:map(function(data)
-      return pandoc.utils.stringify(data)
-    end)
+function CodeBlock(block)
+  local single = block.classes:includes("paper")
+  if not single and not block.classes:includes("papers") then return end
+  local data
+  if block.classes:includes("yaml") then
+    local meta = pandoc.read("---\n" .. block.text .. "\n---", "markdown").meta
+    data = single and meta or meta.papers
+  elseif block.classes:includes("json") then
+    local source = block.text
+    if single and not source:match("^%s*{") then source = "{" .. source .. "}" end
+    if not single and not source:match("^%s*%[") then source = "[" .. source .. "]" end
+    data = pandoc.json.decode(source)
   else
-    newdata.awards = pandoc.utils.stringify(awards)
+    return
   end
-
-  return newdata
-
-end
-
-function paper(data)
-
-  local title = data.title
-  local url = data.url
-  local authors = data.authors
-  local awards = data.awards
-  local venue = data.venue
-  local year = data.year
-  local files = data.files
-
-  local header = {}
-
-  if url and not (url == "") then
-    header = { pandoc.Link(title, url) }
-  else
-    header = { title }
-  end
-
-  local award_info = {}
-  if awards then
-    if not (pandoc.utils.type(awards) == 'List') then
-      awards = pandoc.List({awards})
-    end
-    award_info = awards:map(function(awd)
-      local icon = "<i class=\" fa-solid fa-award\"></i>"
-
-      local html_output = string.format(
-        "<span>%s %s</span>",
-          icon, awd
-      )
-      return pandoc.RawBlock("html", html_output)
-    end)
-  end
-
-  local sub = {}
-
-  if venue and year then
-    sub = { pandoc.Str(string.format("%s (%s)", venue, year)) }
-  elseif venue then
-    sub = { venue }
-  elseif year then
-    sub = { year }
-  end
-
-  local file_info = files:map(function(data)
-    local s = data.text or ""
-    local type = data.type
-    local src = data.src or ""
-
-    local icon = ""
-
-    if type == "pdf" then
-      icon = "<i class=\"fa-solid fa-file-pdf\"></i>"
-    elseif type == "bib" then
-      icon = "<i class=\"fa-solid fa-quote-left\"></i>"
-    elseif type == "code" then
-      icon = "<i class=\"fa-solid fa-file-code\"></i>"
-    elseif type == "video" then
-      icon = "<i class=\"fa-solid fa-file-video\"></i>"
-    elseif type == "txt" then
-      icon = "<i class=\"fa-solid fa-file-lines\"></i>"
-    elseif type == "img" then
-      icon = "<i class=\"fa-solid fa-file-image\"></i>"
-    elseif type == "zip" then
-      icon = "<i class=\"fa-solid fa-file-zipper\"></i>"
-    elseif type == "slides" then
-      icon = "<i class=\"fa-solid fa-file-powerpoint\"></i>"
-    elseif type == "link" then
-      icon = "<i class=\"fa-solid fa-link\"></i>"
-    elseif type == "git" then
-      icon = "<i class=\"fa-brands fa-git-alt\"></i>"
-    else
-      icon = "<i class=\"fa-solid fa-file\"></i>"
-    end
-
-    local html_output = string.format(
-      "<a href=\"%s\">%s %s</a>",
-      src, icon, s
-    )
-
-    return pandoc.RawBlock("html", html_output)
-  end)
-
-  local div_content = {
-    pandoc.Header(3, header),
-    pandoc.Div(award_info, {class = "awards"}),
-    pandoc.Div(authors, {class = "authors"}),
-    pandoc.Para(sub),
-    pandoc.Div(file_info, {class = "files"})
-  }
-
-  local div = pandoc.Div(div_content, {class = "paper"})
-
-  return div
-
-end
-
-function CodeBlock(el)
-
-  if el.classes[1] == "paper" and el.classes[2] == "yaml" then
-    local content = string.format("---\n%s\n---", el.text)
-
-    local doc = pandoc.read(content)
-
-    if not doc then
-      error("Failed to decode yaml:\n" .. content)
-    end
-
-    return paper(yamldata(doc.meta))
-  end
-
-  if el.classes[1] == "paper" and el.classes[2] == "json" then
-    local content = string.format("{ %s }", el.text)
-
-    local data = pandoc.json.decode(content, false)
-
-    if not data then
-      error("Failed to decode JSON:\n" .. content)
-    end
-
-    return paper(jsondata(data))
-  end
-
-  if el.classes[1] == "papers" and el.classes[2] == "yaml" then
-    local content = string.format("---\n%s\n---", el.text)
-
-    local doc = pandoc.read(content)
-
-    if not doc then
-      error("Failed to decode yaml:\n" .. content)
-    end
-
-    local content = doc.meta.papers:map(function(d)
-      return paper(yamldata(d))
-    end)
-
-    return pandoc.Blocks(content)
-  end
-
-  if el.classes[1] == "papers" and el.classes[2] == "json" then
-    local content = string.format("[ %s ]", el.text)
-
-    local data = pandoc.json.decode(content, false)
-
-    if not data then
-      error("Failed to decode JSON:\n" .. content)
-    end
-
-    local content = data:map(function(d)
-      return paper(jsondata(d))
-    end)
-
-    return pandoc.Blocks(content)
-  end
-
+  if single then return paper(data) end
+  local publications = pandoc.Blocks({})
+  for _, entry in ipairs(data) do publications:insert(paper(entry)) end
+  return publications
 end

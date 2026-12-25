@@ -10,6 +10,7 @@
 <!DOCTYPE html>
 <html prefix="og: https://ogp.me/ns#" lang="en">
 <head>
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width">
   <meta name="generator" content="pandoc">
   <meta property="og:type" content="website">
@@ -31,12 +32,12 @@
   <meta property="og:title" content="$pagetitle$">
 
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
-  <link rel="stylesheet" href="academicons/css/academicons.min.css">
+  <link rel="stylesheet" href="/academicons/css/academicons.min.css">
   $for(css)$
   <link rel="stylesheet" href="$css$">
   $endfor$
   $if(disable-dark-mode)$$else$
-  <link rel="stylesheet" href="dark.css">
+  <link rel="stylesheet" href="/dark.css"$if(dark-by-default)$$else$ media="(prefers-color-scheme: dark)"$endif$>
   $endif$
   $if(og-picture)$
   <meta property="og:image" content="$og-picture$">
@@ -47,128 +48,101 @@
   $for(header-includes)$
     $header-includes$
   $endfor$
-  $if(math)$
-  $if(mathjax)$
-  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
-  $endif$
-    $math$
-  $endif$
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" href="/img/favicon-96x96.png" sizes="96x96" />
-  <link rel="icon" type="image/svg+xml" href="/img/favicon.svg" />
-  <link rel="shortcut icon" href="/img/favicon.ico" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png" />
-  <link rel="manifest" href="/img/site.webmanifest" />
+  $if(news-page)$<script src="/news.js" defer></script>$endif$
 </head>
 <body>
-  $if(side-by-side)$
-  <header class="split">
-  $else$
-  <header>
-  $endif$
-    $if(picture)$
-      $if(picture-round)$
-      <img class="round-image" src="$picture$" alt="My picture">
-      $else$
-      <img src="$picture$" alt="My picture">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav aria-label="Main navigation">
+      <ul>
+      $for(navigation)$
+        <li><a href="$navigation.url$"$if(navigation.active)$ aria-current="page"$endif$>$navigation.label$</a></li>
+      $endfor$
+      </ul>
+    </nav>
+  </header>
+  <div class="page-layout">
+    $if(show-profile)$
+    <aside class="profile" aria-label="Academic profile">
+      $if(picture)$
+      <img class="profile-photo" src="$picture$" alt="$if(picture-alt)$$picture-alt$$elseif(author)$Portrait of $author$$else$Profile photograph$endif$">
       $endif$
-    $endif$
-    <aside>
-      $if(author)$
-      <h1>$author$</h1>
-      $endif$
-      $if(shortbio)$
-      <h2>$shortbio$</h2>
-      $endif$
+      <div class="profile-details">
+      $if(author)$<p class="profile-name">$author$</p>$endif$
+      $if(shortbio)$<p>$shortbio$</p>$endif$
       $if(pronouns)$
       <p>$pronouns$</p>
       $endif$
+      <div class="profile-contact">
       $if(location)$
-      <p><i class="fa-solid fa-location-dot fa-fw"></i> $location$</p>
+      <p><i aria-hidden="true" class="fa-solid fa-location-dot fa-fw"></i> <span>$location$</span></p>
+      $endif$
+      $if(affiliation)$
+      <p><i aria-hidden="true" class="fa-solid fa-building-columns fa-fw"></i> <span>$affiliation$</span></p>
       $endif$
       $if(email)$
       $for(email)$
-      <p>
-        $if(clickable-email)$<a href="mailto:$email$">$endif$
-          <i class="fa-regular fa-envelope fa-fw"></i> <code>$email$</code>
-        $if(clickable-email)$</a>$endif$
+      <p><i aria-hidden="true" class="fa-regular fa-envelope fa-fw"></i>
+        $if(clickable-email)$<a href="mailto:$email$">$email$</a>$else$<span>$email$</span>$endif$
       </p>
       $endfor$
       $endif$
-      <div class="icons">
+      $if(has-profiles)$
+      <ul class="profile-links">
         $if(orcid)$
-        <a href="https://orcid.org/$orcid$" title="ORCID">
-          <i class="ai ai-orcid ai-fw icon-pad-right"></i>
-        </a>
+        <li><a href="https://orcid.org/$orcid$"><i aria-hidden="true" class="ai ai-orcid ai-fw icon-pad-right"></i> <span>ORCID</span></a></li>
         $endif$
         $if(dblp)$
-        <a href="$dblp$" title="DBLP">
-          <i class="ai ai-dblp ai-fw icon-pad-right"></i>
-        </a>
+        <li><a href="$dblp$"><i aria-hidden="true" class="ai ai-dblp ai-fw icon-pad-right"></i> <span>DBLP</span></a></li>
         $endif$
         $if(hal)$
-        <a href="$hal$" title="HAL">
-          <i class="ai ai-hal ai-fw icon-pad-right"></i>
-        </a>
+        <li><a href="$hal$"><i aria-hidden="true" class="ai ai-hal ai-fw icon-pad-right"></i> <span>HAL</span></a></li>
         $endif$
         $if(scholar)$
-        <a href="$scholar$" title="Google Scholar">
-          <i class="ai ai-google-scholar ai-fw icon-pad-right"></i>
-        </a>
+        <li><a href="$scholar$"><i aria-hidden="true" class="ai ai-google-scholar ai-fw icon-pad-right"></i> <span>Google Scholar</span></a></li>
         $endif$
         $if(github)$
-        <a href="https://github.com/$github$" title="Github: $github$">
-          <i class="fa-brands fa-github fa-fw"></i>
-        </a>
+        <li><a href="https://github.com/$github$"><i aria-hidden="true" class="fa-brands fa-github fa-fw"></i> <span>GitHub</span></a></li>
         $endif$
         $if(gitlab)$
-        <a href="https://gitlab.com/$gitlab$" title="Gitlab">
-          <i class="fa-brands fa-gitlab fa-fw"></i>
-        </a>
+        <li><a href="https://gitlab.com/$gitlab$"><i aria-hidden="true" class="fa-brands fa-gitlab fa-fw"></i> <span>GitLab</span></a></li>
         $endif$
         $if(bitbucket)$
-        <a href="$bitbucket$" title="BitBucket">
-          <i class="fa-brands fa-bitbucket fa-fw"></i>
-        </a>
+        <li><a href="$bitbucket$"><i aria-hidden="true" class="fa-brands fa-bitbucket fa-fw"></i> <span>BitBucket</span></a></li>
         $endif$
         $if(mastodon)$
-        <a href="$mastodon$" title="Mastodon">
-          <i class="fa-brands fa-mastodon fa-fw"></i>
-        </a>
+        <li><a href="$mastodon$"><i aria-hidden="true" class="fa-brands fa-mastodon fa-fw"></i> <span>Mastodon</span></a></li>
         $endif$
         $if(bluesky)$
-        <a href="$bluesky$" title="BlueSky">
-          <i class="fa-brands fa-bluesky fa-fw"></i>
-        </a>
+        <li><a href="$bluesky$"><i aria-hidden="true" class="fa-brands fa-bluesky fa-fw"></i> <span>BlueSky</span></a></li>
         $endif$
         $if(linkedin)$
-        <a href="$linkedin$" title="LinkedIn">
-          <i class="fa-brands fa-linkedin fa-fw"></i>
-        </a>
+        <li><a href="$linkedin$"><i aria-hidden="true" class="fa-brands fa-linkedin fa-fw"></i> <span>LinkedIn</span></a></li>
         $endif$
+      </ul>
+      $endif$
+      $if(cv-url)$<p><i aria-hidden="true" class="fa-regular fa-file fa-fw"></i> <a href="$cv-url$">CV</a></p>$endif$
+      </div>
       </div>
     </aside>
-  </header>
-  $if(toc)$
-  <nav>
-    $table-of-contents$
-  </nav>
-  $endif$
-  <main>
-    $for(include-before)$
-    $include-before$
-    $endfor$
-
-    $body$
-
-    $for(include-after)$
-    $include-after$
-    $endfor$
-  </main>
+    $endif$
+    <main id="main" tabindex="-1">
+      <h1>$page-heading$</h1>
+      $body$
+      $if(news-page)$
+      <div class="news-controls">
+        <button type="button" class="show-less" aria-controls="news-entries" hidden>Show less</button>
+        <button type="button" class="show-more" aria-controls="news-entries" hidden>Show more</button>
+      </div>
+      <p class="visually-hidden" role="status"></p>
+      $endif$
+    </main>
+  </div>
   $if(footer)$
   <footer>
     $footer$
 
+    <p><a href="/editing/">Editing guide</a></p>
     <span class="lastupdate">Last updated: $date$</span>
   </footer>
   $endif$
