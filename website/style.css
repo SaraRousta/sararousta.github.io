@@ -463,13 +463,6 @@ div.note > div.title p::before {
   margin-right: 4px;
 }
 
-.teaching-role {
-  display: inline-block;
-  font: inherit;
-  font-weight: normal;
-  font-style: normal;
-  white-space: nowrap;
-}
 
 .course > ul {
   margin-block: 0.35em 0;
