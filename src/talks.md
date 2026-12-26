@@ -15,7 +15,7 @@ Mathematics for Industry presentation · PGGM, Utrecht, Netherlands.
 
 Lund University, Lund, Sweden.
 
-Spoke about my research experience to encourage students to apply for research internships.
+- Spoke about my research experience to encourage students to apply for research internships.
 :::
 
 ::: {.talk date="2021-10-01" label="October 2021"}
@@ -23,5 +23,6 @@ Spoke about my research experience to encourage students to apply for research i
 
 Centre for Mathematical Sciences, University of Cambridge, UK.
 
-Presented an introduction to synthetic recursion theory based on my summer research.
+- Presented an introduction to synthetic recursion theory based on my summer research.
 :::
+
