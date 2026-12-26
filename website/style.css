@@ -462,3 +462,17 @@ div.note > div.title p::before {
   content: '\f05a';
   margin-right: 4px;
 }
+
+.teaching-role {
+  display: inline-block;
+  margin-inline-start: 0.4em;
+  font-size: 0.7em;
+  font-weight: normal;
+  color: var(--secondary-text, #55565e);
+  white-space: nowrap;
+}
+
+.course > ul {
+  margin-block: 0.35em 0;
+  padding-inline-start: 1.2em;
+}
