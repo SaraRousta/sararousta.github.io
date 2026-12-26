@@ -111,19 +111,23 @@ end
 
 local function render_talks(blocks)
   local entries, intro = collect(blocks, "talk", "date")
-  intro:extend(by_year(entries, "talks", function(entry)
+  for _, entry in ipairs(entries) do
     local block = entry.block
-    local first = block.content[1]
-    if first and first.t == "Header" then
-      first.level = 3
-      block.content[1] = first
-    end
-    if block.attributes.label then
-      block.content:insert(pandoc.Para(date_label(entry.date, block.attributes.label)))
-    end
+    local month = tonumber(entry.date:sub(6, 7))
+    local year = tonumber(entry.year)
+    local label = os.date("%b %Y", os.time({
+      year = year,
+      month = month,
+      day = 1
+    }))
+    local date = pandoc.Div(
+      {pandoc.Plain(date_label(entry.date, label))},
+      {class = "talk-date"}
+    )
+    block.attributes.date = nil
     block.attributes.label = nil
-    return block
-  end))
+    intro:insert(pandoc.Div({date, block}, {class = "talk-row"}))
+  end
   return intro
 end
 
@@ -170,3 +174,4 @@ function Pandoc(doc)
   end
   return doc
 end
+
