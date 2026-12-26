@@ -11,7 +11,7 @@ Marked homework assignments and gave feedback on students’ solutions.
 
 Institute for Logic, Language and Computation, University of Amsterdam · Student assistant
 
-Developed [*Guess Mu*](https://github.com/SaraRousta/GuessMu), a Python game for first-year students learning propositional logic, under the supervision of Balder ten Cate and Gregor Behnke.
+Developed [*Guess Mu*](https://github.com/SaraRousta/GuessMu), a Python game for first-year students learning propositional logic, under the supervision of Balder ten Cate and Gregor Behnke. Two students at UvA further built on Guess Mu for their bachelor’s theses. One extended the game to first-order logic, and the other developed new hint systems.
 :::
 
 ::: {.course date="2024-09-01" label="Sep–Nov 2024"}
