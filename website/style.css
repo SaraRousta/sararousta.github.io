@@ -465,10 +465,9 @@ div.note > div.title p::before {
 
 .teaching-role {
   display: inline-block;
-  margin-inline-start: 0.4em;
-  font-size: 0.7em;
+  font: inherit;
   font-weight: normal;
-  color: var(--secondary-text, #55565e);
+  font-style: normal;
   white-space: nowrap;
 }
 
