@@ -472,7 +472,7 @@ div.note > div.title p::before {
 .talk-row {
   display: grid;
   grid-template-columns: 6rem minmax(0, 1fr);
-  gap: 0.25rem 1rem;
+  column-gap: 1rem;
   align-items: baseline;
   margin-block: 1.15rem;
 }
@@ -483,15 +483,7 @@ div.note > div.title p::before {
   white-space: nowrap;
 }
 
-.talk h2 {
-  margin: 0 0 0.15rem;
+.talk-row .talk h2 {
+  margin: 0 0 0.2rem;
   font-size: 1.35rem;
-  font-weight: 650;
-  line-height: 1.35;
-}
-
-@media (max-width: 30rem) {
-  .talk-row {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
